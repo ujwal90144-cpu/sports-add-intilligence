@@ -32,6 +32,13 @@ const config = {
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "24h",
   corsOrigin: process.env.CORS_ORIGIN || "http://localhost:5173",
+  frontendUrl: (
+    process.env.FRONTEND_URL ||
+    process.env.CORS_ORIGIN?.split(",")[0] ||
+    "http://localhost:5173"
+  )
+    .trim()
+    .replace(/\/+$/, ""),
   pythonServiceUrl: (
     process.env.PYTHON_SERVICE_URL || "http://localhost:8000"
   ).replace(/\/+$/, ""),
@@ -39,6 +46,9 @@ const config = {
   useBatchOdds: (process.env.USE_BATCH_ODDS || "true").toLowerCase() === "true",
   autoInitSchema:
     (process.env.SCHEMA_AUTO_INIT || "true").toLowerCase() === "true",
+  resetTokenTtlMinutes: Number(process.env.RESET_TOKEN_TTL_MINUTES) || 15,
+  exposeDemoResetLink:
+    (process.env.EXPOSE_DEMO_RESET_LINK || "true").toLowerCase() === "true",
 };
 
 module.exports = config;

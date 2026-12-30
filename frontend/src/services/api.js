@@ -36,6 +36,18 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const reqUrl = error.config?.url || "";
+    const isAuthAttempt =
+      reqUrl.includes("/auth/login") ||
+      reqUrl.includes("/auth/register") ||
+      reqUrl.includes("/auth/forgot-password") ||
+      reqUrl.includes("/auth/reset-password");
+
+    if (error.response?.status === 401 && !isAuthAttempt && getStoredToken()) {
+      setStoredToken(null);
+      window.dispatchEvent(new CustomEvent("auth:expired"));
+    }
+
     const message =
       error.response?.data?.error ||
       error.response?.data?.message ||

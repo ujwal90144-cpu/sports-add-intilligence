@@ -100,31 +100,147 @@ textarea {
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #10b981);
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo-frame {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 11px;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  font-weight: 700;
+}
+
+.brand-logo-placeholder {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #0f172a 20%, #1e293b 50%, #0f172a 80%);
+  background-size: 200% 100%;
+  animation: brandShimmer 1.2s ease-in-out infinite;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+@keyframes brandShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: opacity 200ms ease;
+}
+
+.brand-logo-img.is-loading {
+  opacity: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+.brand-logo-img.is-loaded {
+  opacity: 1;
+}
+
+.brand-fallback-badge {
+  border-radius: 11px;
+  background: linear-gradient(145deg, #0a1222, #172554);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  color: #38bdf8;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.65);
+}
+
+.brand-text-col {
+  min-width: 0;
+}
+
+.brand-fallback-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  line-height: 1.15;
 }
 
 .brand-title {
-  font-size: 1rem;
+  font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .brand-subtitle {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--accent-cyan);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.match-card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ai-explanation-box {
+  background: #0a1222;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.ai-explanation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--accent-cyan);
+}
+
+.ai-explanation-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.ai-explanation-factors {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 3px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.ai-explanation-disclaimer {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 6px;
 }
 
 .sidebar-nav {
@@ -1164,6 +1280,40 @@ textarea {
   color: var(--text-primary);
 }
 
+.auth-inline-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.auth-inline-link {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  transition: opacity var(--transition);
+}
+
+.auth-inline-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+.success-banner {
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #d1fae5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+}
+
+.demo-reset-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(16, 185, 129, 0.25);
+}
+
 .spinner-inline {
   width: 15px;
   height: 15px;
@@ -1348,5 +1498,25 @@ textarea {
   .navbar-sport-select {
     max-width: 112px;
     padding: 8px;
+  }
+}
+
+/* Accessibility: Keyboard focus & Reduced Motion */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

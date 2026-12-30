@@ -6,10 +6,84 @@ const pythonOddsService = require("./pythonOddsService");
 const { computeOddsInputHash } = require("../utils/hash");
 const { AppError } = require("../utils/errors");
 
+function buildPredictionExplanation({
+  match,
+  probA,
+  probB,
+  probDraw,
+  ratingA,
+  ratingB,
+  pastWinsA,
+  pastWinsB,
+  generatedAt,
+}) {
+  const favIsA = probA >= probB;
+  const favName = favIsA ? match.team_a : match.team_b;
+  const underdogName = favIsA ? match.team_b : match.team_a;
+  const favProbPct = Number((Math.max(probA, probB) * 100).toFixed(1));
+  const underdogProbPct = Number((Math.min(probA, probB) * 100).toFixed(1));
+  const drawProbPct = Number((probDraw * 100).toFixed(1));
+  const ratingDiff = Number(Math.abs(ratingA - ratingB).toFixed(1));
+  const ratingLeader =
+    ratingA === ratingB
+      ? "Even"
+      : ratingA > ratingB
+      ? match.team_a
+      : match.team_b;
+
+  const factorsUsed = [
+    `Team ratings (${match.team_a}: ${ratingA} vs ${match.team_b}: ${ratingB})`,
+    `${match.sport} draw calibration (Davidson Logistic model)`,
+  ];
+
+  const hasHistory = pastWinsA !== null && pastWinsB !== null;
+  if (hasHistory) {
+    factorsUsed.push(
+      `Historical win counts (${match.team_a}: ${pastWinsA}W vs ${match.team_b}: ${pastWinsB}W)`
+    );
+  }
+
+  let summary;
+  if (Math.abs(probA - probB) < 0.05) {
+    summary = `This fixture is closely balanced: ${favName} holds a slight ${favProbPct}% projected win chance versus ${underdogName} at ${underdogProbPct}% (${drawProbPct}% draw), reflecting only a ${ratingDiff}-point rating gap.`;
+  } else {
+    summary = `${favName} is projected as the statistical favorite at ${favProbPct}% (vs ${underdogName} ${underdogProbPct}%, draw ${drawProbPct}%), driven primarily by a ${ratingDiff}-point rating advantage${
+      hasHistory ? " alongside historical win performance" : ""
+    }.`;
+  }
+
+  return {
+    projected_winner: favName,
+    favorite_probability_pct: favProbPct,
+    rating_comparison: {
+      teamA_rating: ratingA,
+      teamB_rating: ratingB,
+      difference: ratingDiff,
+      leader: ratingLeader,
+    },
+    factors_used: factorsUsed,
+    summary,
+    disclaimer:
+      "Model predictions are statistical estimates from team ratings and available history, not guaranteed outcomes.",
+    generated_at: generatedAt,
+  };
+}
+
 function formatMatchResponse(match, oddsRecord, isFavorite = false) {
   const probA = Number(oddsRecord.teamA_win_prob);
   const probB = Number(oddsRecord.teamB_win_prob);
   const probDraw = Number(oddsRecord.draw_prob);
+  const ratingA = Number(match.team_a_rating);
+  const ratingB = Number(match.team_b_rating);
+  const pastWinsA =
+    match.team_a_past_wins !== null && match.team_a_past_wins !== undefined
+      ? Number(match.team_a_past_wins)
+      : null;
+  const pastWinsB =
+    match.team_b_past_wins !== null && match.team_b_past_wins !== undefined
+      ? Number(match.team_b_past_wins)
+      : null;
+  const generatedAt = oddsRecord.calculated_at || new Date().toISOString();
 
   return {
     match_id: match.id,
@@ -18,11 +92,11 @@ function formatMatchResponse(match, oddsRecord, isFavorite = false) {
     league: match.league,
     teamA: match.team_a,
     teamB: match.team_b,
-    teamA_rating: Number(match.team_a_rating),
-    teamB_rating: Number(match.team_b_rating),
-    teamA_past_wins: Number(match.team_a_past_wins || 0),
-    teamB_past_wins: Number(match.team_b_past_wins || 0),
-    venue: match.venue,
+    teamA_rating: ratingA,
+    teamB_rating: ratingB,
+    teamA_past_wins: pastWinsA,
+    teamB_past_wins: pastWinsB,
+    venue: match.venue || null,
     status: match.status,
     start_time: match.start_time,
     odds: {
@@ -35,11 +109,22 @@ function formatMatchResponse(match, oddsRecord, isFavorite = false) {
       teamB: probB,
       draw: probDraw,
     },
+    ai_explanation: buildPredictionExplanation({
+      match,
+      probA,
+      probB,
+      probDraw,
+      ratingA,
+      ratingB,
+      pastWinsA,
+      pastWinsB,
+      generatedAt,
+    }),
     is_favorite: Boolean(isFavorite),
     cached: Boolean(oddsRecord.cached),
     model_version: oddsRecord.model_version || "davidson-logistic-v1",
     odds_source: "python-ai-service",
-    generated_at: oddsRecord.calculated_at || new Date().toISOString(),
+    generated_at: generatedAt,
   };
 }
 

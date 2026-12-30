@@ -1,8 +1,9 @@
 import { NavLink } from "react-router-dom";
-import brandLogo from "../assets/brandLogo.svg";
+import BrandLogo from "./BrandLogo";
 import {
   IconAnalytics,
   IconDashboard,
+  IconInfo,
   IconLogout,
   IconMatches,
   IconPredictions,
@@ -33,6 +34,7 @@ export default function Sidebar({
   ];
 
   const accountNavItems = [
+    { to: "/demo", label: "Platform Tour", icon: <IconInfo /> },
     { to: "/profile", label: "Profile", icon: <IconUser /> },
   ];
 
@@ -47,11 +49,7 @@ export default function Sidebar({
       />
       <aside className={`sidebar ${isOpen ? "open" : ""}`}>
         <div className="sidebar-brand">
-          <img src={brandLogo} alt="Oddspulse AI" className="brand-mark" />
-          <div>
-            <div className="brand-title">Oddspulse AI</div>
-            <div className="brand-subtitle">Odds Intelligence</div>
-          </div>
+          <BrandLogo size={40} subtitle="Odds Intelligence" />
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary navigation">

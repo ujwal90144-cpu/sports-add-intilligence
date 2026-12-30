@@ -77,8 +77,19 @@ CREATE TABLE IF NOT EXISTS agent_queries (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_matches_start_time ON matches (start_time);
 CREATE INDEX IF NOT EXISTS idx_matches_sport ON matches (sport);
 CREATE INDEX IF NOT EXISTS idx_favorites_user_id ON favorites (user_id);
 CREATE INDEX IF NOT EXISTS idx_odds_cache_expires ON odds_cache (expires_at);
 CREATE INDEX IF NOT EXISTS idx_agent_queries_user ON agent_queries (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user ON password_reset_tokens (user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires ON password_reset_tokens (expires_at);

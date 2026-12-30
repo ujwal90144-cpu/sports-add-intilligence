@@ -53,3 +53,7 @@ services:
         value: "300"
       - key: USE_BATCH_ODDS
         value: "true"
+      - key: RESET_TOKEN_TTL_MINUTES
+        value: "15"
+      - key: EXPOSE_DEMO_RESET_LINK
+        value: "true"

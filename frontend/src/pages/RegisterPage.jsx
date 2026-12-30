@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import brandLogo from "../assets/brandLogo.svg";
+import BrandLogo from "../components/BrandLogo";
 import RegisterForm from "../components/RegisterForm";
 import { useAuth } from "../context/AuthContext";
 
@@ -30,14 +30,8 @@ export default function RegisterPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 22 }}>
-          <img src={brandLogo} alt="Oddspulse AI" className="brand-mark" />
-          <div>
-            <div className="brand-title" style={{ fontSize: "1.2rem" }}>
-              Oddspulse AI
-            </div>
-            <div className="brand-subtitle">Sports Odds Intelligence</div>
-          </div>
+        <div style={{ marginBottom: 22 }}>
+          <BrandLogo size={44} subtitle="See the game through intelligence" />
         </div>
 
         <h1 style={{ margin: "0 0 6px", fontSize: "1.35rem" }}>Create Account</h1>

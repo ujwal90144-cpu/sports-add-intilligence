@@ -15,6 +15,27 @@ export const authService = {
     return response.data;
   },
 
+  async forgotPassword({ email }) {
+    const response = await api.post("/auth/forgot-password", { email });
+    return response.data;
+  },
+
+  async verifyResetToken(token) {
+    const response = await api.get("/auth/verify-reset-token", {
+      params: { token },
+    });
+    return response.data;
+  },
+
+  async resetPassword({ token, password, confirmPassword }) {
+    const response = await api.post("/auth/reset-password", {
+      token,
+      password,
+      confirmPassword,
+    });
+    return response.data;
+  },
+
   async getCurrentUser() {
     const response = await api.get("/auth/me");
     return response.data.user;
