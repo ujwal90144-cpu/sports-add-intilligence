@@ -43,6 +43,8 @@ services:
       - key: JWT_EXPIRES_IN
         value: 24h
       - key: CORS_ORIGIN
+        value: https://sportsaddsinteligence.netlify.app,http://localhost:5173
+      - key: FRONTEND_URL
         value: https://sportsaddsinteligence.netlify.app
       - key: PYTHON_SERVICE_URL
         sync: false # Paste the public https://...onrender.com URL of sports-odds-python after Blueprint deploy
