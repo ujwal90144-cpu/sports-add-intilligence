@@ -89,37 +89,8 @@ function validateCreateMatchInput(body) {
   };
 }
 
-function validateForgotPasswordInput({ email }) {
-  if (!email || typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
-    throw new AppError("Please enter a valid email address", 400, "VALIDATION_ERROR");
-  }
-  return { email: email.trim().toLowerCase() };
-}
-
-function validateResetPasswordInput({ token, password, confirmPassword }) {
-  const errors = [];
-  if (!token || typeof token !== "string" || token.trim().length < 16) {
-    errors.push("Valid password reset token is required");
-  }
-  if (!password || typeof password !== "string" || password.length < 6) {
-    errors.push("New password must be at least 6 characters");
-  }
-  if (confirmPassword !== undefined && password !== confirmPassword) {
-    errors.push("Passwords do not match");
-  }
-  if (errors.length > 0) {
-    throw new AppError(errors.join("; "), 400, "VALIDATION_ERROR", errors);
-  }
-  return {
-    token: token.trim(),
-    password,
-  };
-}
-
 module.exports = {
   validateRegisterInput,
   validateLoginInput,
   validateCreateMatchInput,
-  validateForgotPasswordInput,
-  validateResetPasswordInput,
 };

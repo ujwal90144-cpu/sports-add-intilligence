@@ -31,15 +31,6 @@ export function AuthProvider({ children }) {
     loadSession();
   }, [loadSession]);
 
-  useEffect(() => {
-    function handleSessionExpired() {
-      setStoredToken(null);
-      setUser(null);
-    }
-    window.addEventListener("auth:expired", handleSessionExpired);
-    return () => window.removeEventListener("auth:expired", handleSessionExpired);
-  }, []);
-
   const login = useCallback(async (credentials) => {
     const data = await authService.login(credentials);
     setStoredToken(data.token);

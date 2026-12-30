@@ -54,22 +54,10 @@ async function findById(id) {
   return result.rows[0] || null;
 }
 
-async function updatePasswordHash(userId, passwordHash) {
-  const result = await db.query(
-    `UPDATE users
-     SET password_hash = $2, updated_at = NOW()
-     WHERE id = $1
-     RETURNING id, username, email`,
-    [userId, passwordHash]
-  );
-  return result.rows[0] || null;
-}
-
 module.exports = {
   createUser,
   findByEmail,
   findByUsername,
   findByIdentifier,
   findById,
-  updatePasswordHash,
 };

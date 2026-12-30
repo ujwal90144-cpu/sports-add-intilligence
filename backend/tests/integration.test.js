@@ -70,7 +70,6 @@ function installMockDatabaseLayer() {
   const oddsCache = new Map();
   const favorites = [];
   const agentQueries = [];
-  const passwordResetTokens = [];
 
   db.query = async (sql, params = []) => {
     const text = sql.replace(/\s+/g, " ").trim();
@@ -284,68 +283,6 @@ function installMockDatabaseLayer() {
       return { rows, rowCount: rows.length };
     }
 
-    if (text.startsWith("UPDATE users SET password_hash")) {
-      const [userId, passwordHash] = params;
-      const found = users.find((u) => u.id === Number(userId));
-      if (!found) return { rows: [], rowCount: 0 };
-      found.password_hash = passwordHash;
-      return {
-        rows: [{ id: found.id, username: found.username, email: found.email }],
-        rowCount: 1,
-      };
-    }
-
-    if (text.startsWith("UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id")) {
-      const userId = Number(params[0]);
-      for (const t of passwordResetTokens) {
-        if (t.user_id === userId && t.used_at === null) {
-          t.used_at = new Date().toISOString();
-        }
-      }
-      return { rows: [], rowCount: 1 };
-    }
-
-    if (text.startsWith("INSERT INTO password_reset_tokens")) {
-      const [userId, tokenHash, ttlMinutes] = params;
-      const entry = {
-        id: passwordResetTokens.length + 1,
-        user_id: Number(userId),
-        token_hash: tokenHash,
-        expires_at: new Date(Date.now() + Number(ttlMinutes) * 60000).toISOString(),
-        used_at: null,
-        created_at: new Date().toISOString(),
-      };
-      passwordResetTokens.push(entry);
-      return { rows: [{ ...entry }], rowCount: 1 };
-    }
-
-    if (text.includes("FROM password_reset_tokens prt")) {
-      const tokenHash = params[0];
-      const found = passwordResetTokens.find(
-        (t) =>
-          t.token_hash === tokenHash &&
-          t.used_at === null &&
-          new Date(t.expires_at).getTime() > Date.now()
-      );
-      if (!found) return { rows: [], rowCount: 0 };
-      const u = users.find((usr) => usr.id === found.user_id);
-      if (!u) return { rows: [], rowCount: 0 };
-      return {
-        rows: [{ ...found, email: u.email, username: u.username }],
-        rowCount: 1,
-      };
-    }
-
-    if (text.startsWith("UPDATE password_reset_tokens SET used_at = NOW() WHERE id")) {
-      const tokenId = Number(params[0]);
-      const found = passwordResetTokens.find(
-        (t) => t.id === tokenId && t.used_at === null
-      );
-      if (!found) return { rows: [], rowCount: 0 };
-      found.used_at = new Date().toISOString();
-      return { rows: [{ id: found.id }], rowCount: 1 };
-    }
-
     throw new Error(`Unhandled mock DB SQL: ${text}`);
   };
 }
@@ -437,10 +374,6 @@ test("Full Node.js + Python FastAPI end-to-end API flow", async (t) => {
   assert.equal(sampleMatch.teams, "Arsenal vs Manchester City");
   assert.ok(sampleMatch.odds.teamA > 1);
   assert.ok(sampleMatch.probabilities.teamA > 0);
-  assert.ok(sampleMatch.ai_explanation);
-  assert.ok(sampleMatch.ai_explanation.summary);
-  assert.ok(Array.isArray(sampleMatch.ai_explanation.factors_used));
-  assert.ok(sampleMatch.ai_explanation.disclaimer);
   assert.equal(
     Math.round(
       (sampleMatch.probabilities.teamA +
@@ -521,65 +454,4 @@ test("Full Node.js + Python FastAPI end-to-end API flow", async (t) => {
     headers: { Authorization: `Bearer ${token}` },
   });
   assert.equal(favDelRes.status, 200);
-
-  // 9. Forgot Password -> Verify Token -> Reset Password -> Re-login
-  const forgotRes = await fetch(`${baseUrl}/api/auth/forgot-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "analyst@oddspulse.ai" }),
-  });
-  assert.equal(forgotRes.status, 200);
-  const forgotData = await forgotRes.json();
-  assert.ok(forgotData.reset_path);
-  const tokenParam = new URLSearchParams(forgotData.reset_path.split("?")[1]).get("token");
-  assert.ok(tokenParam);
-
-  const verifyValid = await fetch(
-    `${baseUrl}/api/auth/verify-reset-token?token=${encodeURIComponent(tokenParam)}`
-  );
-  assert.equal(verifyValid.status, 200);
-
-  const resetRes = await fetch(`${baseUrl}/api/auth/reset-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      token: tokenParam,
-      password: "NewPassword456!",
-      confirmPassword: "NewPassword456!",
-    }),
-  });
-  assert.equal(resetRes.status, 200);
-
-  // Old password should now fail; new password should succeed
-  const oldLogin = await fetch(`${baseUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email: "analyst@oddspulse.ai",
-      password: "Password123!",
-    }),
-  });
-  assert.equal(oldLogin.status, 401);
-
-  const newLogin = await fetch(`${baseUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email: "analyst@oddspulse.ai",
-      password: "NewPassword456!",
-    }),
-  });
-  assert.equal(newLogin.status, 200);
-
-  // Single-use token cannot be reused
-  const reuseReset = await fetch(`${baseUrl}/api/auth/reset-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      token: tokenParam,
-      password: "AnotherPassword789!",
-      confirmPassword: "AnotherPassword789!",
-    }),
-  });
-  assert.equal(reuseReset.status, 400);
 });

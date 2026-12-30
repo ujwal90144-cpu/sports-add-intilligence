@@ -163,9 +163,6 @@ Response:
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | Public | Register user (`username`, `email`, `password`) and return JWT |
 | `POST` | `/api/auth/login` | Public | Authenticate user (`email`/`username`, `password`) and return JWT |
-| `POST` | `/api/auth/forgot-password` | Public | Generate a time-limited SHA-256 hashed password reset token in PostgreSQL |
-| `GET` | `/api/auth/verify-reset-token` | Public | Validate a password reset token (`?token=...`) before showing the reset form |
-| `POST` | `/api/auth/reset-password` | Public | Verify token, bcrypt-hash new password, update user, and invalidate token |
 | `GET` | `/api/auth/me` | JWT | Retrieve authenticated user profile |
 
 #### Matches & Dynamic Odds

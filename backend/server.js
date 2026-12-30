@@ -5,7 +5,6 @@ const config = require("./config/env");
 const db = require("./config/db");
 const pythonOddsService = require("./services/pythonOddsService");
 const { notFoundHandler, errorHandler } = require("./middleware/errorMiddleware");
-const { createRateLimiter } = require("./middleware/rateLimitMiddleware");
 
 const authRoutes = require("./routes/authRoutes");
 const matchRoutes = require("./routes/matchRoutes");
@@ -15,7 +14,6 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 
 function createApp() {
   const app = express();
-  app.set("trust proxy", 1);
 
   const allowedOrigins = config.corsOrigin
     .split(",")
@@ -30,13 +28,6 @@ function createApp() {
     })
   );
   app.use(express.json({ limit: "1mb" }));
-  app.use(
-    createRateLimiter({
-      windowMs: 15 * 60 * 1000,
-      max: 400,
-      message: "API rate limit exceeded. Please retry in a moment.",
-    })
-  );
 
   // Lightweight request trace
   app.use((req, _res, next) => {

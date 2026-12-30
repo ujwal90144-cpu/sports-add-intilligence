@@ -41,7 +41,7 @@ export default function PredictionsPage() {
   return (
     <DashboardLayout
       title="AI Predictions"
-      subtitle="Outcome probabilities, rating comparisons, model factors, and explanations"
+      subtitle="Outcome probability breakdown, confidence rankings, and live decimal odds"
     >
       <div className="toolbar">
         <div className="filter-pills" role="group" aria-label="Sort predictions">
@@ -97,15 +97,6 @@ export default function PredictionsPage() {
               Math.max(m.probabilities.teamA, m.probabilities.teamB) * 100
             ).toFixed(1);
             const ratingDelta = Math.abs(m.teamA_rating - m.teamB_rating);
-            const explanation = m.ai_explanation;
-            const updatedAt = m.generated_at
-              ? new Date(m.generated_at).toLocaleString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })
-              : "Unavailable";
 
             return (
               <article key={m.match_id} className="card card-interactive match-card">
@@ -123,7 +114,6 @@ export default function PredictionsPage() {
                       onClick={() => refreshSingleMatch(m.match_id)}
                       disabled={refreshingId === m.match_id}
                       title="Recalculate prediction via Python AI"
-                      aria-label={`Recalculate prediction for ${m.teams}`}
                     >
                       <IconRefresh />
                     </button>
@@ -136,10 +126,7 @@ export default function PredictionsPage() {
                     <div className="team-block">
                       <span className="team-name">{m.teamA}</span>
                       <span className="team-rating-pill tabular-nums">
-                        Rating {m.teamA_rating} ·{" "}
-                        {m.teamA_past_wins !== null && m.teamA_past_wins !== undefined
-                          ? `${m.teamA_past_wins}W`
-                          : "Wins N/A"}
+                        Rating {m.teamA_rating} · {m.teamA_past_wins}W
                       </span>
                     </div>
                   </div>
@@ -148,10 +135,7 @@ export default function PredictionsPage() {
                     <div className="team-block right">
                       <span className="team-name">{m.teamB}</span>
                       <span className="team-rating-pill tabular-nums">
-                        Rating {m.teamB_rating} ·{" "}
-                        {m.teamB_past_wins !== null && m.teamB_past_wins !== undefined
-                          ? `${m.teamB_past_wins}W`
-                          : "Wins N/A"}
+                        Rating {m.teamB_rating} · {m.teamB_past_wins}W
                       </span>
                     </div>
                     <TeamLogo name={m.teamB} size={38} />
@@ -171,23 +155,23 @@ export default function PredictionsPage() {
                   probabilities={m.probabilities}
                 />
 
-                {explanation && (
-                  <div className="ai-explanation-box">
-                    <div className="ai-explanation-header">
-                      <strong>AI Explanation</strong>
-                      <span className="tabular-nums">Delta: {ratingDelta} pts</span>
-                    </div>
-                    <p className="ai-explanation-summary">{explanation.summary}</p>
-                    <ul className="ai-explanation-factors">
-                      {(explanation.factors_used || []).map((f) => (
-                        <li key={f}>{f}</li>
-                      ))}
-                    </ul>
-                    <div className="ai-explanation-disclaimer">
-                      Generated {updatedAt} · {explanation.disclaimer}
-                    </div>
-                  </div>
-                )}
+                <div
+                  className="tabular-nums"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: "0.76rem",
+                    color: "var(--text-secondary)",
+                    paddingTop: 6,
+                    borderTop: "1px solid var(--border-subtle)",
+                  }}
+                >
+                  <span>Rating Delta: {ratingDelta} pts</span>
+                  <span>
+                    Win Margin:{" "}
+                    {(Math.abs(m.probabilities.teamA - m.probabilities.teamB) * 100).toFixed(1)}%
+                  </span>
+                </div>
               </article>
             );
           })}

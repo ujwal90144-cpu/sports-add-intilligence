@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import AddMatchModal from "../components/AddMatchModal";
 import DashboardLayout from "../components/DashboardLayout";
 import ErrorMessage from "../components/ErrorMessage";
@@ -24,34 +24,12 @@ export default function MatchesPage() {
   } = useMatches();
 
   const [viewMode, setViewMode] = useState("cards");
-  const [sortBy, setSortBy] = useState("kickoff");
   const [modalOpen, setModalOpen] = useState(false);
 
   const isUnfiltered = filters.sport === "All" && !filters.search.trim();
   const favoriteCount = isUnfiltered
     ? matches.filter((m) => m.is_favorite).length
     : undefined;
-
-  const sortedMatches = useMemo(() => {
-    const list = [...matches];
-    if (sortBy === "confidence") {
-      return list.sort(
-        (a, b) =>
-          Math.max(b.probabilities.teamA, b.probabilities.teamB) -
-          Math.max(a.probabilities.teamA, a.probabilities.teamB)
-      );
-    }
-    if (sortBy === "closest") {
-      return list.sort(
-        (a, b) =>
-          Math.abs(a.probabilities.teamA - a.probabilities.teamB) -
-          Math.abs(b.probabilities.teamA - b.probabilities.teamB)
-      );
-    }
-    return list.sort(
-      (a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
-    );
-  }, [matches, sortBy]);
 
   async function handleCreateMatch(payload) {
     await matchService.createMatch(payload);
@@ -82,24 +60,11 @@ export default function MatchesPage() {
           <input
             type="search"
             className="input"
-            style={{ width: 200 }}
+            style={{ width: 220 }}
             placeholder="Search team or league..."
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            aria-label="Filter matches by team or league"
           />
-
-          <select
-            className="select"
-            style={{ width: 170 }}
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort matches"
-          >
-            <option value="kickoff">Sort: Soonest Start</option>
-            <option value="confidence">Sort: Highest Confidence</option>
-            <option value="closest">Sort: Closest Odds</option>
-          </select>
 
           <div style={{ display: "flex", gap: 4 }}>
             <button
@@ -148,7 +113,7 @@ export default function MatchesPage() {
           marginBottom: 16,
         }}
       >
-        <span>Showing {sortedMatches.length} fixtures</span>
+        <span>Showing {matches.length} fixtures</span>
         <span>Python Model Calls: {meta.model_calls}</span>
         <span>Cache Hits: {meta.cache_hits}</span>
       </div>
@@ -159,7 +124,7 @@ export default function MatchesPage() {
         <LoadingSpinner label="Fetching matches from PostgreSQL & calculating Python AI odds..." />
       ) : (
         <MatchList
-          matches={sortedMatches}
+          matches={matches}
           viewMode={viewMode}
           onToggleFavorite={toggleFavorite}
           onRefreshOdds={refreshSingleMatch}

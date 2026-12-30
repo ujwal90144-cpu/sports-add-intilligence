@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import ErrorMessage from "./ErrorMessage";
 import { IconEye } from "./Icons";
 
@@ -40,7 +39,7 @@ export default function LoginForm({ onSubmit, loading = false, error = "" }) {
         />
       </div>
 
-      <div className="form-group" style={{ marginBottom: 10 }}>
+      <div className="form-group">
         <label className="form-label" htmlFor="login-password">
           Password
         </label>
@@ -66,16 +65,10 @@ export default function LoginForm({ onSubmit, loading = false, error = "" }) {
         </div>
       </div>
 
-      <div className="auth-inline-row">
-        <Link to="/forgot-password" className="auth-inline-link">
-          Forgot Password?
-        </Link>
-      </div>
-
       <button
         type="submit"
         className="btn btn-primary"
-        style={{ width: "100%", marginTop: 8 }}
+        style={{ width: "100%", marginTop: 6 }}
         disabled={loading}
       >
         {loading ? "Signing in..." : "Sign In to Dashboard"}

@@ -57,20 +57,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change_this_secret_in_production_min_32_chars}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       PYTHON_SERVICE_URL: http://python-service:8000
       ODDS_CACHE_TTL_SECONDS: ${ODDS_CACHE_TTL_SECONDS:-300}
       USE_BATCH_ODDS: ${USE_BATCH_ODDS:-true}
-      RESET_TOKEN_TTL_MINUTES: ${RESET_TOKEN_TTL_MINUTES:-15}
-      EXPOSE_DEMO_RESET_LINK: ${EXPOSE_DEMO_RESET_LINK:-true}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-no-reply@oddspulse.ai}
-    volumes:
-      - ./database:/app/database:ro
     ports:
       - "5000:5000"
 
