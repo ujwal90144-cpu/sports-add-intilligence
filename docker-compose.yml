@@ -63,6 +63,12 @@ services:
       USE_BATCH_ODDS: ${USE_BATCH_ODDS:-true}
       RESET_TOKEN_TTL_MINUTES: ${RESET_TOKEN_TTL_MINUTES:-15}
       EXPOSE_DEMO_RESET_LINK: ${EXPOSE_DEMO_RESET_LINK:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@oddspulse.ai}
     volumes:
       - ./database:/app/database:ro
     ports:

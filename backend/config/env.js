@@ -49,6 +49,14 @@ const config = {
   resetTokenTtlMinutes: Number(process.env.RESET_TOKEN_TTL_MINUTES) || 15,
   exposeDemoResetLink:
     (process.env.EXPOSE_DEMO_RESET_LINK || "true").toLowerCase() === "true",
+  smtp: {
+    host: process.env.SMTP_HOST || "",
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: (process.env.SMTP_SECURE || "false").toLowerCase() === "true",
+    user: process.env.SMTP_USER || "",
+    pass: process.env.SMTP_PASS || "",
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || "no-reply@oddspulse.ai",
+  },
 };
 
 module.exports = config;

@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const config = require("../config/env");
 const userModel = require("../models/userModel");
 const passwordResetModel = require("../models/passwordResetModel");
+const emailService = require("../services/emailService");
 const { AppError } = require("../utils/errors");
 const {
   validateRegisterInput,
@@ -131,16 +132,35 @@ async function forgotPassword(req, res, next) {
     const resetPath = `/reset-password?token=${rawToken}`;
     const resetUrl = `${resolveFrontendBaseUrl(req)}${resetPath}`;
 
-    if (config.nodeEnv !== "test") {
-      console.log(`[auth] Password reset link generated for ${user.email}: ${resetUrl}`);
+    let emailResult = { sent: false, reason: "SMTP_NOT_CONFIGURED" };
+    if (emailService.isSmtpConfigured()) {
+      try {
+        emailResult = await emailService.sendPasswordResetEmail({
+          toEmail: user.email,
+          username: user.username,
+          resetUrl,
+          ttlMinutes: config.resetTokenTtlMinutes,
+        });
+      } catch (mailError) {
+        throw new AppError(
+          `Unable to deliver reset email via SMTP: ${mailError.message}`,
+          502,
+          "EMAIL_DELIVERY_FAILED"
+        );
+      }
+    } else if (config.nodeEnv !== "test") {
+      console.log(`[auth] SMTP not configured. Password reset link for ${user.email}: ${resetUrl}`);
     }
 
     const payload = {
-      message: genericMessage,
+      message: emailResult.sent
+        ? `Password reset email sent to ${user.email}. Please check your inbox (valid for ${config.resetTokenTtlMinutes} minutes).`
+        : genericMessage,
+      email_sent: emailResult.sent,
       expires_at: saved.expires_at,
     };
 
-    if (config.exposeDemoResetLink) {
+    if (!emailResult.sent && config.exposeDemoResetLink) {
       payload.reset_path = resetPath;
       payload.reset_url = resetUrl;
       payload.expires_in_minutes = config.resetTokenTtlMinutes;
