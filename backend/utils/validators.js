@@ -41,7 +41,10 @@ function validateCreateMatchInput(body) {
   const league = typeof body.league === "string" ? body.league.trim() : "";
   const teamA = typeof body.teamA === "string" ? body.teamA.trim() : "";
   const teamB = typeof body.teamB === "string" ? body.teamB.trim() : "";
-  const venue = typeof body.venue === "string" ? body.venue.trim() : null;
+  const venue =
+    typeof body.venue === "string" && body.venue.trim()
+      ? body.venue.trim()
+      : null;
   const ratingA = Number(body.teamA_rating);
   const ratingB = Number(body.teamB_rating);
   const winsA = body.teamA_past_wins !== undefined ? Number(body.teamA_past_wins) : 0;

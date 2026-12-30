@@ -19,6 +19,17 @@ if (!jwtSecret) {
   );
 }
 
+function resolvePythonServiceUrl(rawUrl) {
+  const cleaned = (rawUrl || "http://localhost:8000").trim().replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  const isLocalService = /^(localhost|127\.0\.0\.1|python-service)(:|$)/i.test(
+    cleaned
+  );
+  return isLocalService ? `http://${cleaned}` : `https://${cleaned}`;
+}
+
 const config = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv,
@@ -32,9 +43,7 @@ const config = {
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "24h",
   corsOrigin: process.env.CORS_ORIGIN || "http://localhost:5173",
-  pythonServiceUrl: (
-    process.env.PYTHON_SERVICE_URL || "http://localhost:8000"
-  ).replace(/\/+$/, ""),
+  pythonServiceUrl: resolvePythonServiceUrl(process.env.PYTHON_SERVICE_URL),
   oddsCacheTtlSeconds: Number(process.env.ODDS_CACHE_TTL_SECONDS) || 300,
   useBatchOdds: (process.env.USE_BATCH_ODDS || "true").toLowerCase() === "true",
   autoInitSchema:

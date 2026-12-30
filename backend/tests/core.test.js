@@ -45,10 +45,12 @@ test("validateCreateMatchInput enforces distinct teams and valid ratings", () =>
     teamB_rating: 78,
     teamA_past_wins: 22,
     teamB_past_wins: 15,
+    venue: "   ",
     start_time: "2026-12-31T19:30:00Z",
   });
   assert.equal(valid.teamA, "Arsenal");
   assert.equal(valid.teamA_rating, 87);
+  assert.equal(valid.venue, null);
 
   assert.throws(() =>
     validateCreateMatchInput({

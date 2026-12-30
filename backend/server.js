@@ -15,10 +15,16 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 function createApp() {
   const app = express();
 
+  const rawOrigins = config.corsOrigin
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  const allowAllOrigins = rawOrigins.includes("*");
+
   app.use(helmet());
   app.use(
     cors({
-      origin: config.corsOrigin.split(",").map((origin) => origin.trim()),
+      origin: allowAllOrigins ? true : rawOrigins,
       credentials: true,
     })
   );

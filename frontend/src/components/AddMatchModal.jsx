@@ -1,8 +1,15 @@
 import { useState } from "react";
 import ErrorMessage from "./ErrorMessage";
 
-export default function AddMatchModal({ isOpen, onClose, onCreate }) {
-  const [form, setForm] = useState({
+function formatLocalDateTimeInput(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function buildInitialForm() {
+  return {
     sport: "Football",
     league: "Premier League",
     teamA: "",
@@ -12,8 +19,12 @@ export default function AddMatchModal({ isOpen, onClose, onCreate }) {
     teamA_past_wins: 18,
     teamB_past_wins: 14,
     venue: "",
-    start_time: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
-  });
+    start_time: formatLocalDateTimeInput(new Date(Date.now() + 86400000)),
+  };
+}
+
+export default function AddMatchModal({ isOpen, onClose, onCreate }) {
+  const [form, setForm] = useState(buildInitialForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,6 +47,7 @@ export default function AddMatchModal({ isOpen, onClose, onCreate }) {
         teamB_past_wins: Number(form.teamB_past_wins),
         start_time: new Date(form.start_time).toISOString(),
       });
+      setForm(buildInitialForm());
       onClose();
     } catch (err) {
       setError(err.message || "Unable to create match");

@@ -445,10 +445,40 @@ test("Full Node.js + Python FastAPI end-to-end API flow", async (t) => {
   assert.equal(dashRes.status, 200);
   const dashData = await dashRes.json();
   assert.equal(dashData.overview.total_matches, 3);
+  assert.equal(dashData.overview.upcoming_matches, 3);
+  assert.equal(dashData.overview.ai_predictions_generated, 3);
+  assert.ok(dashData.overview.average_model_confidence > 0);
+  assert.ok(dashData.overview.average_entropy > 0);
   assert.equal(dashData.overview.favorites_count, 1);
   assert.equal(dashData.overview.python_service.ok, true);
 
-  // 8. Delete favorite cleanup
+  // 8. Create a new match without hardcoded odds and verify Python computes them
+  const createRes = await fetch(`${baseUrl}/api/matches`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      sport: "Football",
+      league: "Serie A",
+      teamA: "Napoli",
+      teamB: "Roma",
+      teamA_rating: 83,
+      teamB_rating: 77,
+      teamA_past_wins: 19,
+      teamB_past_wins: 14,
+      venue: "",
+      start_time: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    }),
+  });
+  assert.equal(createRes.status, 201);
+  const createData = await createRes.json();
+  assert.equal(createData.match.venue, null);
+  assert.ok(createData.match.probabilities.teamA > createData.match.probabilities.teamB);
+  assert.ok(createData.match.odds.teamA < createData.match.odds.teamB);
+
+  // 9. Delete favorite cleanup
   const favDelRes = await fetch(`${baseUrl}/api/favorites/1`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },

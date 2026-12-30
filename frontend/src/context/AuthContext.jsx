@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { authService } from "../services/authService";
 import { getStoredToken, setStoredToken } from "../services/api";
+import { authService } from "../services/authService";
 
 const AuthContext = createContext(null);
 
@@ -30,6 +30,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     loadSession();
   }, [loadSession]);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setStoredToken(null);
+      setUser(null);
+    }
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
 
   const login = useCallback(async (credentials) => {
     const data = await authService.login(credentials);

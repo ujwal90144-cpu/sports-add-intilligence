@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { favoriteService } from "../services/favoriteService";
@@ -16,25 +16,27 @@ export default function DashboardLayout({
   const [resolvedFavCount, setResolvedFavCount] = useState(favoritesCount ?? 0);
   const navigate = useNavigate();
 
+  const refreshFavCount = useCallback(async () => {
+    try {
+      const data = await favoriteService.getFavorites();
+      setResolvedFavCount(data.total ?? (data.favorites || []).length);
+    } catch {
+      // Ignore transient sidebar count fetch failures
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof favoritesCount === "number") {
       setResolvedFavCount(favoritesCount);
-      return;
+      return undefined;
     }
 
-    let cancelled = false;
-    favoriteService
-      .getFavorites()
-      .then((data) => {
-        if (!cancelled) {
-          setResolvedFavCount(data.total ?? (data.favorites || []).length);
-        }
-      })
-      .catch(() => {});
+    refreshFavCount();
+    window.addEventListener("favorites:updated", refreshFavCount);
     return () => {
-      cancelled = true;
+      window.removeEventListener("favorites:updated", refreshFavCount);
     };
-  }, [favoritesCount]);
+  }, [favoritesCount, refreshFavCount]);
 
   function handleLogout() {
     logout();

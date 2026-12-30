@@ -19,7 +19,7 @@ export function setStoredToken(token) {
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 12000,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -36,11 +36,25 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
+    const reqUrl = error.config?.url || "";
+    const isAuthAttempt =
+      reqUrl.includes("/auth/login") || reqUrl.includes("/auth/register");
+
+    if (error.response?.status === 401 && !isAuthAttempt && getStoredToken()) {
+      setStoredToken(null);
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
+    let message =
       error.response?.data?.error ||
       error.response?.data?.message ||
       error.message ||
       "Request failed";
+
+    if (!error.response) {
+      message = `Cannot reach API server at ${API_BASE_URL}. Ensure the backend is running or VITE_API_BASE_URL is configured.`;
+    }
+
     const normalized = new Error(message);
     normalized.status = error.response?.status;
     normalized.code = error.response?.data?.code;

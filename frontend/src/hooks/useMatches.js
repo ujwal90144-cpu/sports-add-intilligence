@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFilters } from "../context/FilterContext";
 import { favoriteService } from "../services/favoriteService";
 import { matchService } from "../services/matchService";
@@ -20,14 +20,24 @@ export function useMatches({ useGlobalFilters = true } = {}) {
       }
     : setLocalFilters;
 
+  const [debouncedSearch, setDebouncedSearch] = useState(activeFilters.search);
   const [matches, setMatches] = useState([]);
   const [meta, setMeta] = useState({ total: 0, cache_hits: 0, model_calls: 0 });
   const [loading, setLoading] = useState(true);
   const [refreshingId, setRefreshingId] = useState(null);
   const [error, setError] = useState("");
+  const requestSeqRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(activeFilters.search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [activeFilters.search]);
 
   const fetchMatches = useCallback(
     async ({ forceRefresh = false } = {}) => {
+      const requestId = ++requestSeqRef.current;
       setLoading(true);
       setError("");
       try {
@@ -35,13 +45,15 @@ export function useMatches({ useGlobalFilters = true } = {}) {
         if (activeFilters.sport && activeFilters.sport !== "All") {
           params.sport = activeFilters.sport;
         }
-        if (activeFilters.search?.trim()) {
-          params.search = activeFilters.search.trim();
+        if (debouncedSearch?.trim()) {
+          params.search = debouncedSearch.trim();
         }
         if (forceRefresh) {
           params.refresh = "true";
         }
         const data = await matchService.getMatches(params);
+        if (requestId !== requestSeqRef.current) return;
+
         const list = Array.isArray(data) ? data : data.matches || [];
         setMatches(list);
         setMeta({
@@ -50,12 +62,15 @@ export function useMatches({ useGlobalFilters = true } = {}) {
           model_calls: data.model_calls ?? 0,
         });
       } catch (err) {
+        if (requestId !== requestSeqRef.current) return;
         setError(err.message || "Failed to load matches and AI odds");
       } finally {
-        setLoading(false);
+        if (requestId === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
-    [activeFilters.sport, activeFilters.search]
+    [activeFilters.sport, debouncedSearch]
   );
 
   useEffect(() => {
@@ -76,6 +91,7 @@ export function useMatches({ useGlobalFilters = true } = {}) {
       } else {
         await favoriteService.addFavorite(match.match_id);
       }
+      window.dispatchEvent(new Event("favorites:updated"));
     } catch (err) {
       setMatches((prev) =>
         prev.map((m) =>

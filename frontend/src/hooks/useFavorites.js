@@ -28,6 +28,7 @@ export function useFavorites() {
     try {
       await favoriteService.removeFavorite(matchId);
       setFavorites((prev) => prev.filter((item) => item.match_id !== matchId));
+      window.dispatchEvent(new Event("favorites:updated"));
     } catch (err) {
       setError(err.message || "Failed to remove favorite match");
     }
