@@ -3,28 +3,8 @@ const path = require("path");
 const { Pool } = require("pg");
 const config = require("./env");
 
-function resolveSslConfig(connectionString) {
-  if (process.env.DATABASE_SSL === "false") {
-    return false;
-  }
-  if (
-    process.env.DATABASE_SSL === "true" ||
-    /sslmode=require/i.test(connectionString)
-  ) {
-    return { rejectUnauthorized: false };
-  }
-  const isLocalHost = /@(localhost|127\.0\.0\.1|postgres)(:|\/|$)/i.test(
-    connectionString
-  );
-  if (config.nodeEnv === "production" && !isLocalHost) {
-    return { rejectUnauthorized: false };
-  }
-  return false;
-}
-
 const pool = new Pool({
   connectionString: config.databaseUrl,
-  ssl: resolveSslConfig(config.databaseUrl),
   max: 15,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,

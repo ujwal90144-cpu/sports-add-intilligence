@@ -4,7 +4,7 @@ const { AppError } = require("../utils/errors");
 
 const pythonClient = axios.create({
   baseURL: config.pythonServiceUrl,
-  timeout: 15000,
+  timeout: 6000,
   proxy: false,
   headers: {
     "Content-Type": "application/json",
