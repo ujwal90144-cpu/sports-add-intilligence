@@ -104,7 +104,7 @@ function formatMatchBrief(item) {
 }
 
 function detectIntent(q) {
-  if (/(close|tight|even|toss[- ]?up|balanced|50\/50|competitive)/i.test(q)) {
+  if (/(closest|close|tight|even|toss[- ]?up|balanced|50\/50|competitive)/i.test(q)) {
     return "closest_odds";
   }
   if (/(predictable|certain|safest|sure|lock|confident|biggest favorite|strongest favorite|dominant)/i.test(q)) {

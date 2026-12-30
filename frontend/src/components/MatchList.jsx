@@ -1,5 +1,6 @@
 import MatchCard from "./MatchCard";
 import { IconStar } from "./Icons";
+import TeamLogo from "./TeamLogo";
 
 function formatDate(dateStr) {
   const date = new Date(dateStr);
@@ -53,10 +54,20 @@ export default function MatchList({
               return (
                 <tr key={m.match_id}>
                   <td>
-                    <strong style={{ display: "block" }}>{m.teams}</strong>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                      Ratings: {m.teamA_rating} vs {m.teamB_rating}
-                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        <TeamLogo name={m.teamA} size={28} />
+                        <div style={{ marginLeft: -6 }}>
+                          <TeamLogo name={m.teamB} size={28} />
+                        </div>
+                      </div>
+                      <div>
+                        <strong style={{ display: "block" }}>{m.teams}</strong>
+                        <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                          Ratings: {m.teamA_rating} vs {m.teamB_rating}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     <span className="league-tag">

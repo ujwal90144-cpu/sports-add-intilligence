@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 import brandLogo from "../assets/brandLogo.svg";
 import {
+  IconAnalytics,
   IconDashboard,
   IconLogout,
   IconMatches,
+  IconPredictions,
   IconSparkles,
   IconStar,
   IconUser,
@@ -16,9 +18,10 @@ export default function Sidebar({
   onClose,
   onLogout,
 }) {
-  const navItems = [
-    { to: "/dashboard", label: "Overview", icon: <IconDashboard /> },
-    { to: "/matches", label: "Matches & Odds", icon: <IconMatches /> },
+  const mainNavItems = [
+    { to: "/dashboard", label: "Dashboard", icon: <IconDashboard /> },
+    { to: "/matches", label: "Matches", icon: <IconMatches /> },
+    { to: "/predictions", label: "AI Predictions", icon: <IconPredictions /> },
     {
       to: "/favorites",
       label: "Favorites",
@@ -26,6 +29,10 @@ export default function Sidebar({
       badge: favoritesCount > 0 ? favoritesCount : null,
     },
     { to: "/assistant", label: "AI Assistant", icon: <IconSparkles /> },
+    { to: "/analytics", label: "Analytics", icon: <IconAnalytics /> },
+  ];
+
+  const accountNavItems = [
     { to: "/profile", label: "Profile", icon: <IconUser /> },
   ];
 
@@ -48,8 +55,8 @@ export default function Sidebar({
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
-          <div className="nav-section-label">Analytics</div>
-          {navItems.map((item) => (
+          <div className="nav-section-label">Intelligence</div>
+          {mainNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -65,6 +72,25 @@ export default function Sidebar({
               {item.badge !== undefined && item.badge !== null && (
                 <span className="nav-badge">{item.badge}</span>
               )}
+            </NavLink>
+          ))}
+
+          <div className="nav-section-label" style={{ marginTop: 10 }}>
+            Account
+          </div>
+          {accountNavItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
+            >
+              <span className="nav-link-inner">
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
             </NavLink>
           ))}
         </nav>
@@ -84,7 +110,7 @@ export default function Sidebar({
             style={{ width: "100%" }}
           >
             <IconLogout />
-            <span>Sign Out</span>
+            <span>Logout</span>
           </button>
         </div>
       </aside>

@@ -4,9 +4,9 @@ import ErrorMessage from "./ErrorMessage";
 import { IconSparkles } from "./Icons";
 
 const SUGGESTED_PROMPTS = [
-  "Who is likely to win?",
-  "Give me matches with close odds.",
-  "Which match is most predictable?",
+  "Who is more likely to win?",
+  "Which match has the closest probabilities?",
+  "Which match has the most predictable outcome?",
   "Which match has the highest draw probability?",
 ];
 
@@ -15,7 +15,7 @@ export default function AIChat({ compact = false }) {
     {
       id: "welcome",
       role: "assistant",
-      text: "Ask me anything about live fixtures, AI-generated odds, probability gaps, or underdog value. Every answer is computed directly from PostgreSQL match data and the Python probability model.",
+      text: "Ask me anything about live fixtures, AI-generated odds, probability gaps, or predictable outcomes. Every answer is computed directly from PostgreSQL match data and the Python probability model.",
       tools_used: [],
       referenced_matches: [],
     },
@@ -78,12 +78,12 @@ export default function AIChat({ compact = false }) {
             AI Odds Analyst
           </span>
           <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-            Tool-Calling Engine
+            Grounded in Python Model Data
           </span>
         </div>
       </div>
 
-      <div className="chat-messages" style={compact ? { maxHeight: 300 } : undefined}>
+      <div className="chat-messages" style={compact ? { maxHeight: 310 } : undefined}>
         {messages.map((msg) => (
           <div key={msg.id} className={`chat-bubble ${msg.role}`}>
             <div>{msg.text}</div>
@@ -134,8 +134,9 @@ export default function AIChat({ compact = false }) {
           </div>
         ))}
         {loading && (
-          <div className="chat-bubble assistant" style={{ color: "var(--text-secondary)" }}>
-            Inspecting live probabilities and computing insights...
+          <div className="chat-bubble assistant" style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--text-secondary)" }}>
+            <span className="spinner-inline" />
+            <span>Analyzing live match probabilities...</span>
           </div>
         )}
       </div>
@@ -160,13 +161,13 @@ export default function AIChat({ compact = false }) {
         <input
           type="text"
           className="input"
-          placeholder="Ask about win probabilities, close odds, or a specific team..."
+          placeholder="Ask about win probabilities, close odds, or predictable outcomes..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={loading}
         />
         <button type="submit" className="btn btn-primary" disabled={loading || !input.trim()}>
-          Ask AI
+          Send
         </button>
       </form>
     </div>

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import ErrorMessage from "./ErrorMessage";
+import { IconEye } from "./Icons";
 
 export default function LoginForm({ onSubmit, loading = false, error = "" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState("");
 
   function handleSubmit(e) {
@@ -41,16 +43,26 @@ export default function LoginForm({ onSubmit, loading = false, error = "" }) {
         <label className="form-label" htmlFor="login-password">
           Password
         </label>
-        <input
-          id="login-password"
-          type="password"
-          className="input"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
+        <div className="password-field-wrap">
+          <input
+            id="login-password"
+            type={showPassword ? "text" : "password"}
+            className="input"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            className="password-toggle-btn"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            <IconEye visible={showPassword} />
+          </button>
+        </div>
       </div>
 
       <button

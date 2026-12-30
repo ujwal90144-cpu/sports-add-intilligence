@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
-import { matchService } from "../services/matchService";
+import { useFilters } from "../context/FilterContext";
 import { favoriteService } from "../services/favoriteService";
+import { matchService } from "../services/matchService";
 
-export function useMatches(initialFilters = {}) {
+export function useMatches({ useGlobalFilters = true } = {}) {
+  const globalFilters = useFilters();
+  const [localFilters, setLocalFilters] = useState({ sport: "All", search: "" });
+
+  const activeFilters = useGlobalFilters
+    ? { sport: globalFilters.sport, search: globalFilters.search }
+    : localFilters;
+
+  const setActiveFilters = useGlobalFilters
+    ? (updater) => {
+        const next =
+          typeof updater === "function" ? updater(activeFilters) : updater;
+        if (next.sport !== undefined) globalFilters.setSport(next.sport);
+        if (next.search !== undefined) globalFilters.setSearch(next.search);
+      }
+    : setLocalFilters;
+
   const [matches, setMatches] = useState([]);
   const [meta, setMeta] = useState({ total: 0, cache_hits: 0, model_calls: 0 });
-  const [filters, setFilters] = useState({
-    sport: "All",
-    search: "",
-    ...initialFilters,
-  });
   const [loading, setLoading] = useState(true);
   const [refreshingId, setRefreshingId] = useState(null);
   const [error, setError] = useState("");
@@ -20,11 +32,11 @@ export function useMatches(initialFilters = {}) {
       setError("");
       try {
         const params = {};
-        if (filters.sport && filters.sport !== "All") {
-          params.sport = filters.sport;
+        if (activeFilters.sport && activeFilters.sport !== "All") {
+          params.sport = activeFilters.sport;
         }
-        if (filters.search?.trim()) {
-          params.search = filters.search.trim();
+        if (activeFilters.search?.trim()) {
+          params.search = activeFilters.search.trim();
         }
         if (forceRefresh) {
           params.refresh = "true";
@@ -43,7 +55,7 @@ export function useMatches(initialFilters = {}) {
         setLoading(false);
       }
     },
-    [filters.sport, filters.search]
+    [activeFilters.sport, activeFilters.search]
   );
 
   useEffect(() => {
@@ -65,7 +77,6 @@ export function useMatches(initialFilters = {}) {
         await favoriteService.addFavorite(match.match_id);
       }
     } catch (err) {
-      // Revert optimistic toggle if API call fails
       setMatches((prev) =>
         prev.map((m) =>
           m.match_id === match.match_id ? { ...m, is_favorite: currentlyFav } : m
@@ -94,8 +105,8 @@ export function useMatches(initialFilters = {}) {
   return {
     matches,
     meta,
-    filters,
-    setFilters,
+    filters: activeFilters,
+    setFilters: setActiveFilters,
     loading,
     refreshingId,
     error,

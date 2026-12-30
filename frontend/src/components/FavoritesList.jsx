@@ -8,7 +8,7 @@ export default function FavoritesList({ favorites, onRemoveFavorite }) {
           No Saved Favorites Yet
         </h3>
         <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem" }}>
-          Star any match in the Matches Intelligence board to track its AI-generated odds and win probabilities here.
+          Star any match on the Matches or AI Predictions page to track its Python-generated odds and win probabilities here.
         </p>
       </div>
     );
@@ -21,6 +21,7 @@ export default function FavoritesList({ favorites, onRemoveFavorite }) {
           key={match.match_id}
           match={{ ...match, is_favorite: true }}
           onToggleFavorite={() => onRemoveFavorite(match.match_id)}
+          showRemoveButton
         />
       ))}
     </div>
