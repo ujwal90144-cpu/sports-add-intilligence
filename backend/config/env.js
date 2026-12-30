@@ -39,9 +39,15 @@ const config = {
   )
     .trim()
     .replace(/\/+$/, ""),
-  pythonServiceUrl: (
-    process.env.PYTHON_SERVICE_URL || "http://localhost:8000"
-  ).replace(/\/+$/, ""),
+  pythonServiceUrl: (() => {
+    const raw = (process.env.PYTHON_SERVICE_URL || "http://localhost:8000")
+      .trim()
+      .replace(/\/+$/, "");
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return /^(localhost|127\.0\.0\.1|python-service)(:|$)/i.test(raw)
+      ? `http://${raw}`
+      : `https://${raw}`;
+  })(),
   oddsCacheTtlSeconds: Number(process.env.ODDS_CACHE_TTL_SECONDS) || 300,
   useBatchOdds: (process.env.USE_BATCH_ODDS || "true").toLowerCase() === "true",
   autoInitSchema:

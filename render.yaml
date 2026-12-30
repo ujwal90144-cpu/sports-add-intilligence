@@ -45,10 +45,7 @@ services:
       - key: CORS_ORIGIN
         value: https://sportsaddsinteligence.netlify.app
       - key: PYTHON_SERVICE_URL
-        fromService:
-          name: sports-odds-python
-          type: web
-          property: url
+        sync: false # Paste the public https://...onrender.com URL of sports-odds-python after Blueprint deploy
       - key: ODDS_CACHE_TTL_SECONDS
         value: "300"
       - key: USE_BATCH_ODDS
