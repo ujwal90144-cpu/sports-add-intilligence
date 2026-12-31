@@ -678,6 +678,15 @@ textarea {
   border-color: var(--accent-blue);
 }
 
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0a1222 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* Match Card & Odds Display */
 .match-card {
   display: flex;
